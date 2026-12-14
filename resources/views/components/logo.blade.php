@@ -1,0 +1,1 @@
+<span {{ $attributes->merge(['class' => 'grid shrink-0 place-items-center rounded-full bg-brand text-white']) }}><svg class="h-1/2 w-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9m0 0c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6zm0 2c0-2.5-1.8-4.5-5-4.5 0 2.7 1.8 4.5 5 4.5z"/></svg></span>

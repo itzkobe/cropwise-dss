@@ -1,0 +1,7 @@
+@extends('layouts.app')
+@section('title','User Account Details')
+@section('content')
+<a href="{{ route('admin.users') }}" class="mb-4 inline-block text-sm text-indigo-600">← Back to user accounts</a>
+<x-card><div class="flex flex-wrap items-start justify-between gap-3"><div><h1 class="text-2xl font-bold">{{ $managedUser->name }}</h1><p class="text-gray-500">{{ $managedUser->email }}</p></div><a href="{{ route('admin.users.edit',$managedUser) }}" class="rounded-lg bg-brand px-4 py-2 text-white">Edit account</a></div>
+<dl class="mt-6 grid gap-5 sm:grid-cols-2"><div><dt class="text-xs text-gray-500">Role</dt><dd class="font-semibold">{{ str($managedUser->role)->replace('_',' ')->title() }}</dd></div><div><dt class="text-xs text-gray-500">Status</dt><dd class="font-semibold">{{ $managedUser->status==='active'?'Active':'Deactivated' }}</dd></div><div><dt class="text-xs text-gray-500">Created</dt><dd class="font-semibold">{{ $managedUser->created_at->format('M j, Y g:i A') }}</dd></div><div><dt class="text-xs text-gray-500">Last login</dt><dd class="font-semibold">{{ $managedUser->last_login_at?->format('M j, Y g:i A') ?? 'Never' }}</dd></div><div class="sm:col-span-2"><dt class="text-xs text-gray-500">Assigned modules</dt><dd class="mt-1 font-semibold">{{ $managedUser->role==='super_admin'?'All modules':implode(', ',$managedUser->module_access??[]) }}</dd></div></dl></x-card>
+@endsection
