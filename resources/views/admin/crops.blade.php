@@ -2,10 +2,11 @@
 @section('title','Crop Dictionary')
 @section('content')
 <x-page-header eyebrow="Knowledge base" title="Crop Dictionary" sub="Create, review, search and maintain the crop records used by the rotation optimizer."/>
+<x-card class="mb-6"><p class="text-sm text-gray-700">Fertilizer cost estimates also need current prices. <a class="font-semibold text-indigo-600" href="{{ route('admin.input-prices') }}">Manage fertilizer input prices</a>. After adding a crop, open it to enter yield, prices and nutrient demand.</p></x-card>
 <x-card class="mb-6">
   <h2 class="mb-4 font-semibold">Add a crop</h2>
   <form method="POST" action="{{ route('admin.crops.store') }}" class="grid gap-4 md:grid-cols-2">@csrf
-    @foreach(['name'=>'Crop name','family'=>'Botanical family','role'=>'Crop role','tag'=>'Category tag','short'=>'Short description','icon'=>'Icon / emoji','seed_per_ha'=>'Seed rate per hectare','revenue_per_ha'=>'Estimated revenue per hectare'] as $field=>$label)
+    @foreach(['name'=>'Crop name','family'=>'Botanical family','role'=>'Crop role','tag'=>'Category tag','short'=>'Short description','icon'=>'Icon / emoji','seed_per_ha'=>'Seed rate per hectare'] as $field=>$label)
       <div class="{{ $field==='short'?'md:col-span-2':'' }}"><label class="label">{{ $label }}</label><input class="input" name="{{ $field }}" value="{{ old($field) }}" {{ $field==='icon'?'':'required' }}>@error($field)<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror</div>
     @endforeach
     <div><label class="label">Root depth</label><select class="input" name="depth" required>@foreach(['shallow','medium','deep'] as $v)<option value="{{ $v }}" @selected(old('depth')===$v)>{{ ucfirst($v) }}</option>@endforeach</select></div>

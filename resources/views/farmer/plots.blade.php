@@ -18,12 +18,13 @@
       @error('area')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
     </div>
     <div>
-      <label class="label">Soil condition</label>
+      <label class="label">Soil condition (estimate, if no soil test)</label>
       <select name="soil" class="input">
         @foreach(['Moderate', 'Good', 'Depleted'] as $o)<option @selected(old('soil') === $o)>{{ $o }}</option>@endforeach
       </select>
     </div>
-    <div class="md:col-span-3">@include('partials.plot-map-picker', ['lat' => null, 'lng' => null])</div>
+    <div class="md:col-span-3">@include('partials.soil-test-fields')</div>
+    <div class="md:col-span-3">@include('partials.plot-map-picker', ['lat' => null, 'lng' => null, 'boundary' => null])</div>
     <div class="md:col-span-2">
       <label class="label">Previous crop</label>
       <select name="previous_crop" class="input">
@@ -41,7 +42,8 @@
     <tr>
       <td class="font-medium">{{ $p->name }} @if($p->hasLocation())<span title="Location pinned" class="ml-1 text-xs text-emerald-700">📍</span>@endif</td>
       <td>{{ number_format($p->area, 2) }} ha</td>
-      <td><x-badge :tone="$p->soil === 'Good' ? 'green' : 'amber'">{{ $p->soil }}</x-badge></td>
+      @php $cond = $p->soilCondition(); @endphp
+      <td><x-badge :tone="$cond['condition'] === 'Good' ? 'green' : ($cond['condition'] === 'Depleted' ? 'red' : 'amber')">{{ $cond['condition'] }}</x-badge> <span class="text-xs text-gray-400">{{ $cond['source'] === 'test' ? 'from soil test' : 'estimate' }}</span></td>
       <td>{{ $p->previous_crop ?: '—' }}</td>
       <td class="flex flex-wrap gap-3"><a class="text-indigo-600" href="{{ route('farmer.plots.show',$p) }}">View</a><a class="text-indigo-600" href="{{ route('farmer.plots.edit',$p) }}">Edit</a>
         <form method="POST" action="{{ route('farmer.plots.destroy', $p) }}" onsubmit="return confirm('Remove this plot?')">

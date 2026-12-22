@@ -37,6 +37,8 @@ Route::prefix('farmer')->name('farmer.')->middleware(Portal::class . ':farmer')
         Route::get('plots', 'plots')->name('plots');
         Route::post('plots', 'storePlot')->name('plots.store');
         Route::get('plots/{plot}', 'showPlot')->whereNumber('plot')->name('plots.show');
+        Route::post('plots/{plot}/soil-tests', 'storeSoilTest')->whereNumber('plot')->name('plots.soil-tests.store');
+        Route::delete('plots/{plot}/soil-tests/{test}', 'destroySoilTest')->whereNumber(['plot', 'test'])->name('plots.soil-tests.destroy');
         Route::get('plots/{plot}/edit', 'editPlot')->whereNumber('plot')->name('plots.edit');
         Route::put('plots/{plot}', 'updatePlot')->whereNumber('plot')->name('plots.update');
         Route::delete('plots/{plot}', 'destroyPlot')->name('plots.destroy');
@@ -78,6 +80,8 @@ Route::prefix('admin')->name('admin.')->middleware(Portal::class . ':admin')->gr
         Route::get('crops/{crop}/edit', 'editCrop')->whereNumber('crop')->name('crops.edit');
         Route::put('crops/{crop}', 'updateCrop')->whereNumber('crop')->name('crops.update');
         Route::delete('crops/{crop}', 'destroyCrop')->whereNumber('crop')->name('crops.destroy');
+        Route::get('input-prices', 'inputPrices')->name('input-prices');
+        Route::put('input-prices/{price}', 'updateInputPrice')->whereNumber('price')->name('input-prices.update');
         });
         Route::middleware('module:rules')->group(function () {
         Route::get('rules', 'rules')->name('rules');

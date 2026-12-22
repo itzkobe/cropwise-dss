@@ -52,6 +52,14 @@ class FarmerRegistryController extends Controller
         return $farmer;
     }
 
+    /** An account can be active only when the farmer's government ID has been verified. */
+    private function activationBlocked(string $status, ?string $idStatus): bool
+    {
+        return $status === 'active' && $idStatus !== 'verified';
+    }
+
+    private const ID_REQUIRED = 'Verify a government ID before this account can be active. Set the status to Pending until the ID is checked.';
+
     public function index(Request $request)
     {
         return view('admin.farmers.index', [
@@ -64,12 +72,16 @@ class FarmerRegistryController extends Controller
 
     public function create()
     {
-        return view('admin.farmers.form', ['farmer' => new User(['status' => 'active']), 'communities' => $this->communities()]);
+        return view('admin.farmers.form', ['farmer' => new User(['status' => 'pending']), 'communities' => $this->communities()]);
     }
 
     public function store(Request $request)
     {
         $d = $request->validate($this->rules());
+        if ($this->activationBlocked($d['status'], null)) {
+            return back()->withInput()->withErrors(['status' => self::ID_REQUIRED]);
+        }
+
         $temp = Str::random(10);
         $farmer = User::create($d + ['role' => 'farmer', 'password' => $temp]);
         AuditLog::record('Farmer added: ' . $farmer->name);
@@ -95,7 +107,13 @@ class FarmerRegistryController extends Controller
 
     public function update(Request $request, User $farmer)
     {
-        $farmer->update($request->validate($this->rules($this->farmer($farmer))));
+        $this->farmer($farmer);
+        $d = $request->validate($this->rules($farmer));
+        if ($this->activationBlocked($d['status'], $farmer->government_id_status)) {
+            return back()->withInput()->withErrors(['status' => self::ID_REQUIRED]);
+        }
+
+        $farmer->update($d);
         AuditLog::record('Farmer details updated: ' . $farmer->name);
 
         return redirect()->route('admin.farmers.show', $farmer)->with('status', 'Farmer details saved.');
@@ -106,8 +124,8 @@ class FarmerRegistryController extends Controller
         $d = $request->validate(['status' => 'required|in:' . implode(',', array_keys(User::STATUSES))]);
         $this->farmer($farmer);
 
-        if ($d['status'] === 'active' && in_array($farmer->government_id_status, ['pending', 'rejected'], true)) {
-            return back()->withErrors(['status' => 'Verify this farmer\'s government ID before approving the account.']);
+        if ($this->activationBlocked($d['status'], $farmer->government_id_status)) {
+            return back()->withErrors(['status' => self::ID_REQUIRED]);
         }
 
         $farmer->update(['status' => $d['status']]);

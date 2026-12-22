@@ -45,14 +45,14 @@ class DatabaseSeeder extends Seeder
         }
 
         $crops = [
-            ['Mung beans', '🫘', 'Fabaceae', 'Legume', 'Legume', 'Legume · Nitrogen-fixing potential', 'Legume; may contribute nitrogen when properly inoculated and managed.', 'medium', 2.5, 54000, true, false],
-            ['Corn', '🌽', 'Poaceae', 'Heavy feeder', 'Cereal / heavy feeder', 'Cereal · Review nutrients before planting', 'Nutrient-demanding cereal; base fertilizer on soil testing.', 'deep', 2.0, 60000, false, true],
-            ['Sweet potato', '🍠', 'Convolvulaceae', 'Root crop', 'Root crop', 'Root crop · Different plant family', 'Root crop; use healthy planting materials and suitable drainage.', 'deep', 50, 180000, false, false],
-            ['Pechay', '🥬', 'Brassicaceae', 'Leafy crop', 'Leafy vegetable', 'Leafy vegetable · Shallow roots', 'Short-cycle leafy crop; manage water and pests carefully.', 'shallow', 0.052, 200000, false, false],
+            ['Mung beans', '🫘', 'Fabaceae', 'Legume', 'Legume', 'Legume · Nitrogen-fixing potential', 'Legume; may contribute nitrogen when properly inoculated and managed.', 'medium', 2.5, null, true, false],
+            ['Corn', '🌽', 'Poaceae', 'Heavy feeder', 'Cereal / heavy feeder', 'Cereal · Review nutrients before planting', 'Nutrient-demanding cereal; base fertilizer on soil testing.', 'deep', null, null, false, true],
+            ['Sweet potato', '🍠', 'Convolvulaceae', 'Root crop', 'Root crop', 'Root crop · Different plant family', 'Root crop; use healthy planting materials and suitable drainage.', 'deep', 50, null, false, false],
+            ['Pechay', '🥬', 'Brassicaceae', 'Leafy crop', 'Leafy vegetable', 'Leafy vegetable · Shallow roots', 'Short-cycle leafy crop; manage water and pests carefully.', 'shallow', 0.052, null, false, false],
         ];
         foreach ($crops as [$name, $icon, $family, $role, $tag, $short, $note, $depth, $seed, $rev, $legume, $heavy]) {
             Crop::create(['name' => $name, 'icon' => $icon, 'family' => $family, 'role' => $role, 'tag' => $tag, 'short' => $short,
-                'note' => $note, 'depth' => $depth, 'seed_per_ha' => $seed, 'revenue_per_ha' => $rev, 'is_legume' => $legume, 'is_heavy' => $heavy]);
+                'note' => $note, 'depth' => $depth, 'seed_per_ha' => $seed, 'seed_unit' => 'kg', 'data_source' => 'Not yet entered: add yield, prices and nutrient demand from local data', 'is_legume' => $legume, 'is_heavy' => $heavy]);
         }
 
         foreach ([

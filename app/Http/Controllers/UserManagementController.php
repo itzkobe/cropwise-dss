@@ -42,9 +42,9 @@ class UserManagementController extends Controller
             'module_access.*'=>Rule::in(self::MODULES),
         ]);
         if ($request->user()->role !== 'super_admin' && $data['role'] !== 'staff') abort(403);
-        $data['password']=Hash::make($data['password']);
-        $data['module_access']=array_values(array_unique($data['module_access'] ?? []));
-        $user=User::create($data);
+        $data['password'] = Hash::make($data['password']);
+        $data['module_access'] = $this->grantModules($request, $data['module_access'] ?? [], []);
+        $user = User::create($data);
         AuditLog::record('System account created: '.$user->email);
 
         return redirect()->route('admin.users')->with('status','Account created.');
@@ -62,6 +62,7 @@ class UserManagementController extends Controller
     {
         abort_if($managedUser->role === 'farmer', 404);
         abort_if(in_array($managedUser->role, ['admin', 'super_admin'], true) && auth()->user()->role !== 'super_admin',403);
+
         return view('admin.users.form',['managedUser'=>$managedUser,'modules'=>self::MODULES]);
     }
 
@@ -69,7 +70,7 @@ class UserManagementController extends Controller
     {
         abort_if($managedUser->role === 'farmer', 404);
         abort_if(in_array($managedUser->role, ['admin', 'super_admin'], true) && auth()->user()->role !== 'super_admin',403);
-        $data=$request->validate([
+        $data = $request->validate([
             'name'=>'required|string|max:80',
             'email'=>['required','email','max:120',Rule::unique('users','email')->ignore($managedUser->id)],
             'role'=>['required',Rule::in($request->user()->role === 'super_admin' ? ['admin','staff','super_admin'] : ['staff'])],
@@ -80,7 +81,13 @@ class UserManagementController extends Controller
         ]);
         if ($managedUser->id === $request->user()->id && $data['status'] !== 'active') abort(422,'You cannot deactivate your own account.');
         if ($managedUser->role === 'super_admin' && $data['role'] !== 'super_admin' && User::where('role','super_admin')->where('status','active')->count() <= 1) abort(422,'At least one active super administrator must remain.');
-        $data['module_access']=array_values(array_unique($data['module_access'] ?? []));
+
+        if ($managedUser->id === $request->user()->id) {
+            unset($data['module_access']); // nobody changes their own permissions
+        } else {
+            $data['module_access'] = $this->grantModules($request, $data['module_access'] ?? [], $managedUser->module_access ?? []);
+        }
+
         if (!empty($data['password'])) $data['password']=Hash::make($data['password']); else unset($data['password']);
         $managedUser->update($data);
         AuditLog::record('System account updated: '.$managedUser->email);
@@ -99,5 +106,24 @@ class UserManagementController extends Controller
         AuditLog::record('System account deleted: '.$email);
 
         return redirect()->route('admin.users')->with('status','Account deleted.');
+    }
+
+    /**
+     * Super admins can grant any module. Everyone else can grant only modules they hold themselves,
+     * and cannot remove modules they don't hold from someone else.
+     */
+    private function grantModules(Request $request, array $requested, array $current): array
+    {
+        $requested = array_values(array_unique($requested));
+        if ($request->user()->role === 'super_admin') {
+            return $requested;
+        }
+        $mine = $request->user()->module_access ?? [];
+        if (array_diff($requested, $mine)) {
+            abort(403, 'You can only grant modules you have yourself.');
+        }
+        $untouchable = array_values(array_diff($current, $mine));
+
+        return array_values(array_unique(array_merge($requested, $untouchable)));
     }
 }

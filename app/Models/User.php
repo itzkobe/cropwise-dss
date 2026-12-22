@@ -64,16 +64,16 @@ class User extends Authenticatable
         return mb_strtoupper(mb_substr($this->name, 0, 1));
     }
 
-    /** Area-weighted soil health score (0-100) across this user's plots. */
+    /** Area-weighted soil health score (0-100), using each plot's soil condition (from its test when there is one). */
     public function soilIndex(): int
     {
-        $plots = $this->plots;
+        $plots = $this->plots()->with('soilTests')->get();
         $area = (float) $plots->sum('area');
         if (! $area) {
             return 0;
         }
         $score = ['Good' => 85, 'Moderate' => 68, 'Depleted' => 45];
 
-        return (int) round($plots->sum(fn ($p) => ($score[$p->soil] ?? 60) * (float) $p->area) / $area);
+        return (int) round($plots->sum(fn ($p) => ($score[$p->soilCondition()['condition']] ?? 60) * (float) $p->area) / $area);
     }
 }
